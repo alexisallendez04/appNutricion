@@ -176,23 +176,35 @@ const createAllTables = async (connection) => {
             sql: `
                 CREATE TABLE consultas (
                     id INT AUTO_INCREMENT PRIMARY KEY,
-                    usuario_id INT NOT NULL,
+                    usuario_id INT NULL COMMENT 'ID del usuario registrado (NULL para pacientes externos)',
                     profesional_id INT NOT NULL,
-                    fecha DATE NOT NULL,
-                    hora TIME NOT NULL,
+                    fecha DATE NOT NULL COMMENT 'Fecha del turno/consulta',
+                    hora TIME NOT NULL COMMENT 'Hora del turno/consulta',
                     codigo_cancelacion VARCHAR(100) NOT NULL UNIQUE,
                     estado ENUM('activo', 'completado', 'cancelado', 'ausente') DEFAULT 'activo',
-                    peso DECIMAL(5,2),
-                    altura DECIMAL(5,2),
                     objetivo ENUM('perdida_peso', 'ganancia_masa', 'salud', 'rendimiento', 'otro') NOT NULL,
                     condiciones_medicas TEXT,
                     notas_profesional TEXT,
+                    paciente_externo_nombre VARCHAR(255) NULL COMMENT 'Nombre completo del paciente externo',
+                    paciente_externo_telefono VARCHAR(50) NULL COMMENT 'Teléfono del paciente externo',
+                    paciente_externo_email VARCHAR(255) NULL COMMENT 'Email del paciente externo (opcional)',
+                    fecha_consulta DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha y hora de creación del registro',
+                    motivo_consulta TEXT,
+                    evaluacion TEXT,
+                    plan_tratamiento TEXT,
+                    observaciones TEXT,
                     creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
                     actualizado_en DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL,
                     FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE,
+                    CONSTRAINT chk_paciente_valido CHECK (
+                        (usuario_id IS NOT NULL AND paciente_externo_nombre IS NULL) OR 
+                        (usuario_id IS NULL AND paciente_externo_nombre IS NOT NULL)
+                    ),
                     INDEX idx_fecha_hora (fecha, hora),
-                    INDEX idx_profesional_fecha (profesional_id, fecha)
+                    INDEX idx_profesional_fecha (profesional_id, fecha),
+                    INDEX idx_fecha_consulta (fecha_consulta),
+                    INDEX idx_paciente_externo_nombre (paciente_externo_nombre)
                 )
             `
         },
@@ -298,8 +310,6 @@ const createAllTables = async (connection) => {
                     total_planes INT DEFAULT 0,
                     plan_activo_id INT NULL,
                     plan_activo_fecha_inicio DATE NULL,
-                    total_documentos INT DEFAULT 0,
-                    ultimo_documento DATETIME NULL,
                     ultima_actualizacion DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                     creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
                     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -308,6 +318,105 @@ const createAllTables = async (connection) => {
                     INDEX idx_profesional (profesional_id),
                     INDEX idx_ultima_consulta (ultima_consulta),
                     INDEX idx_proxima_consulta (proxima_consulta)
+                )
+            `
+        },
+        {
+            name: 'plan_comidas',
+            sql: `
+                CREATE TABLE plan_comidas (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    plan_id INT NOT NULL,
+                    dia_semana ENUM('Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo') NOT NULL,
+                    tipo_comida ENUM('desayuno','media_manana','almuerzo','media_tarde','cena','colacion') NOT NULL,
+                    nombre_comida VARCHAR(255) NOT NULL,
+                    descripcion TEXT,
+                    hora TIME COMMENT 'Hora de la comida',
+                    calorias DECIMAL(8,2),
+                    proteinas DECIMAL(8,2),
+                    carbohidratos DECIMAL(8,2),
+                    grasas DECIMAL(8,2),
+                    fibra DECIMAL(8,2),
+                    azucares DECIMAL(8,2),
+                    sodio DECIMAL(8,2),
+                    ingredientes TEXT,
+                    preparacion TEXT,
+                    tiempo_preparacion INT COMMENT 'Minutos de preparación',
+                    dificultad ENUM('facil','medio','dificil') DEFAULT 'facil',
+                    porciones INT DEFAULT 1,
+                    notas TEXT,
+                    activo BOOLEAN DEFAULT TRUE,
+                    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    actualizado_en DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (plan_id) REFERENCES planes_alimentacion(id) ON DELETE CASCADE,
+                    INDEX idx_plan_dia_tipo (plan_id, dia_semana, tipo_comida),
+                    INDEX idx_plan_activo (plan_id, activo)
+                )
+            `
+        },
+        {
+            name: 'laboratorios',
+            sql: `
+                CREATE TABLE laboratorios (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    usuario_id INT NOT NULL,
+                    profesional_id INT NOT NULL,
+                    fecha_estudio DATE NOT NULL,
+                    laboratorio VARCHAR(255),
+                    medico_solicitante VARCHAR(255),
+                    notas TEXT,
+                    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    actualizado_en DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+                    FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE,
+                    INDEX idx_fecha_estudio (fecha_estudio),
+                    INDEX idx_usuario_fecha (usuario_id, fecha_estudio),
+                    INDEX idx_profesional_fecha (profesional_id, fecha_estudio)
+                )
+            `
+        },
+        {
+            name: 'resultados_laboratorio',
+            sql: `
+                CREATE TABLE resultados_laboratorio (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    laboratorio_id INT NOT NULL,
+                    parametro VARCHAR(100) NOT NULL,
+                    valor DECIMAL(10,3),
+                    unidad VARCHAR(50),
+                    valor_referencia_min DECIMAL(10,3),
+                    valor_referencia_max DECIMAL(10,3),
+                    estado ENUM('normal', 'alto', 'bajo', 'critico') DEFAULT 'normal',
+                    observaciones TEXT,
+                    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (laboratorio_id) REFERENCES laboratorios(id) ON DELETE CASCADE,
+                    INDEX idx_parametro (parametro),
+                    INDEX idx_estado (estado),
+                    INDEX idx_laboratorio_parametro (laboratorio_id, parametro(50))
+                )
+            `
+        },
+        {
+            name: 'plan_asignaciones',
+            sql: `
+                CREATE TABLE plan_asignaciones (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    plan_id INT NOT NULL,
+                    usuario_id INT NOT NULL,
+                    fecha_asignacion DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    fecha_inicio DATE NOT NULL,
+                    fecha_fin DATE NULL,
+                    activo BOOLEAN DEFAULT TRUE,
+                    observaciones TEXT NULL,
+                    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    actualizado_en DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (plan_id) REFERENCES planes_alimentacion(id) ON DELETE CASCADE,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+                    INDEX idx_plan_id (plan_id),
+                    INDEX idx_usuario_id (usuario_id),
+                    INDEX idx_fecha_asignacion (fecha_asignacion),
+                    INDEX idx_activo (activo),
+                    INDEX idx_usuario_activo (usuario_id, activo)
                 )
             `
         }
@@ -387,11 +496,16 @@ const createMissingTables = async (connection, missingTables) => {
                 CREATE TABLE horarios_disponibles (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     profesional_id INT NOT NULL,
-                    dia_semana ENUM('Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo') NOT NULL,
+                    dia_semana ENUM('Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo') NOT NULL,
                     hora_inicio TIME NOT NULL,
                     hora_fin TIME NOT NULL,
+                    duracion_minutos INT NOT NULL DEFAULT 30,
                     activo BOOLEAN DEFAULT TRUE,
-                    FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE,
+                    CONSTRAINT check_horas CHECK (hora_fin > hora_inicio),
+                    CONSTRAINT unique_horario UNIQUE (profesional_id, dia_semana, hora_inicio, hora_fin)
                 )
             `
         },
@@ -402,11 +516,11 @@ const createMissingTables = async (connection, missingTables) => {
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     profesional_id INT NOT NULL,
                     fecha DATE NOT NULL,
-                    hora_inicio TIME,
-                    hora_fin TIME,
                     motivo VARCHAR(255),
-                    tipo ENUM('disponible', 'no_disponible') NOT NULL,
-                    FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE
+                    activo BOOLEAN DEFAULT TRUE,
+                    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE,
+                    UNIQUE (profesional_id, fecha)
                 )
             `
         },
@@ -415,15 +529,35 @@ const createMissingTables = async (connection, missingTables) => {
             sql: `
                 CREATE TABLE consultas (
                     id INT AUTO_INCREMENT PRIMARY KEY,
+                    usuario_id INT NULL COMMENT 'ID del usuario registrado (NULL para pacientes externos)',
                     profesional_id INT NOT NULL,
-                    usuario_id INT NOT NULL,
-                    fecha_hora DATETIME NOT NULL,
-                    tipo ENUM('primera_vez', 'seguimiento', 'control') NOT NULL,
-                    motivo TEXT,
+                    fecha DATE NOT NULL COMMENT 'Fecha del turno/consulta',
+                    hora TIME NOT NULL COMMENT 'Hora del turno/consulta',
+                    codigo_cancelacion VARCHAR(100) NOT NULL UNIQUE,
+                    estado ENUM('activo', 'completado', 'cancelado', 'ausente') DEFAULT 'activo',
+                    objetivo ENUM('perdida_peso', 'ganancia_masa', 'salud', 'rendimiento', 'otro') NOT NULL,
+                    condiciones_medicas TEXT,
+                    notas_profesional TEXT,
+                    paciente_externo_nombre VARCHAR(255) NULL COMMENT 'Nombre completo del paciente externo',
+                    paciente_externo_telefono VARCHAR(50) NULL COMMENT 'Teléfono del paciente externo',
+                    paciente_externo_email VARCHAR(255) NULL COMMENT 'Email del paciente externo (opcional)',
+                    fecha_consulta DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha y hora de creación del registro',
+                    motivo_consulta TEXT,
+                    evaluacion TEXT,
+                    plan_tratamiento TEXT,
                     observaciones TEXT,
-                    estado ENUM('programada', 'realizada', 'cancelada', 'reprogramada') DEFAULT 'programada',
+                    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    actualizado_en DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL,
                     FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE,
-                    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+                    CONSTRAINT chk_paciente_valido CHECK (
+                        (usuario_id IS NOT NULL AND paciente_externo_nombre IS NULL) OR 
+                        (usuario_id IS NULL AND paciente_externo_nombre IS NOT NULL)
+                    ),
+                    INDEX idx_fecha_hora (fecha, hora),
+                    INDEX idx_profesional_fecha (profesional_id, fecha),
+                    INDEX idx_fecha_consulta (fecha_consulta),
+                    INDEX idx_paciente_externo_nombre (paciente_externo_nombre)
                 )
             `
         },
@@ -433,9 +567,11 @@ const createMissingTables = async (connection, missingTables) => {
                 CREATE TABLE antecedentes (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     usuario_id INT NOT NULL,
-                    tipo ENUM('medico', 'quirurgico', 'familiar', 'alergico', 'medicamento') NOT NULL,
-                    descripcion TEXT NOT NULL,
-                    fecha DATE,
+                    antecedentes_personales TEXT,
+                    antecedentes_familiares TEXT,
+                    alergias TEXT,
+                    medicamentos_habituales TEXT,
+                    cirugias TEXT,
                     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
                 )
             `
@@ -446,16 +582,11 @@ const createMissingTables = async (connection, missingTables) => {
                 CREATE TABLE evoluciones (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     usuario_id INT NOT NULL,
-                    consulta_id INT,
-                    peso_inicial DECIMAL(5,2),
-                    peso_actual DECIMAL(5,2),
-                    diferencia_peso DECIMAL(5,2),
-                    observaciones TEXT,
-                    recomendaciones TEXT,
-                    proxima_cita DATE,
-                    fecha_evolucion DATE NOT NULL,
+                    profesional_id INT NOT NULL,
+                    fecha DATE NOT NULL,
+                    observacion TEXT,
                     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-                    FOREIGN KEY (consulta_id) REFERENCES consultas(id) ON DELETE SET NULL
+                    FOREIGN KEY (profesional_id) REFERENCES profesionales(id) ON DELETE CASCADE
                 )
             `
         },

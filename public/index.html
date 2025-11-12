@@ -265,7 +265,7 @@
                             <span class="try-badge">
                                 <i class="bi bi-star-fill me-1"></i>Prueba Gratuita
                             </span>
-                            <h2 class="try-title">¿Querés probar el sistema antes de comprar?</h2>
+                            <h2 class="try-title">¿Querés probar el sistema?</h2>
                             <p class="try-description">
                                 Accedé a una cuenta de demostración y explorá todas las funcionalidades del sistema de gestión nutricional. 
                                 Sin compromiso, sin tarjeta de crédito, solo necesitás registrarte.
@@ -342,78 +342,168 @@
     <section id="pantallas" class="screens-section">
         <div class="container">
             <h2 class="section-title">Pantallas de la Herramienta</h2>
-            <p class="section-subtitle">Explorá las diferentes funcionalidades del sistema</p>
+            <p class="section-subtitle">Cada pantalla está diseñada para resolver problemas reales de tu consultorio</p>
             <div class="screens-grid">
-                <div class="screen-item">
-                    <img alt="Dashboard" class="screen-image" id="screenDashboard" data-src="images/screens/dashboard.jpg">
-                    <div class="screen-placeholder" id="screenDashboardPlaceholder">
-                        <i class="bi bi-layout-text-window-reverse"></i>
-                        <span>Dashboard</span>
-                        <small>images/screens/dashboard.jpg</small>
+                <div class="screen-item-wrapper" data-screen="dashboard">
+                    <div class="screen-item">
+                        <img alt="Dashboard" class="screen-image" id="screenDashboard" data-src="images/screens/dashboard.png">
+                        <div class="screen-placeholder" id="screenDashboardPlaceholder">
+                            <i class="bi bi-layout-text-window-reverse"></i>
+                            <span>Dashboard</span>
+                            <small>Agrega: images/screens/dashboard.png</small>
+                        </div>
+                        <div class="screen-item-title">Dashboard</div>
                     </div>
-                    <div class="screen-overlay">
-                        <h3>Dashboard Principal</h3>
-                        <p>Panel de control completo</p>
-                    </div>
-                </div>
-                <div class="screen-item">
-                    <img alt="Pacientes" class="screen-image" id="screenPacientes" data-src="images/screens/pacientes.jpg">
-                    <div class="screen-placeholder" id="screenPacientesPlaceholder">
-                        <i class="bi bi-people"></i>
-                        <span>Pacientes</span>
-                        <small>images/screens/pacientes.jpg</small>
-                    </div>
-                    <div class="screen-overlay">
-                        <h3>Gestión de Pacientes</h3>
-                        <p>Administración completa</p>
-                    </div>
-                </div>
-                <div class="screen-item">
-                    <img alt="Historia Clínica" class="screen-image" id="screenHistoria" data-src="images/screens/historia.jpg">
-                    <div class="screen-placeholder" id="screenHistoriaPlaceholder">
-                        <i class="bi bi-clipboard-data"></i>
-                        <span>Historia Clínica</span>
-                        <small>images/screens/historia.jpg</small>
-                    </div>
-                    <div class="screen-overlay">
-                        <h3>Historia Clínica</h3>
-                        <p>Registro digital completo</p>
+                    <div class="screen-info-box">
+                        <button class="screen-info-toggle" data-target="dashboard">
+                            <i class="bi bi-info-circle"></i> <span>+ Info</span>
+                            <i class="bi bi-chevron-down toggle-icon"></i>
+                        </button>
+                        <div class="screen-info-content" id="info-dashboard">
+                            <div class="screen-icon"><i class="bi bi-speedometer2"></i></div>
+                            <h3>Dashboard Principal</h3>
+                            <p class="screen-benefit">Ahorrá tiempo viendo todo en un vistazo</p>
+                            <ul class="screen-features">
+                                <li><i class="bi bi-check-circle"></i> Turnos del día al instante</li>
+                                <li><i class="bi bi-check-circle"></i> Estadísticas en tiempo real</li>
+                                <li><i class="bi bi-check-circle"></i> Próximas consultas destacadas</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
-                <div class="screen-item">
-                    <img alt="Agenda" class="screen-image" id="screenAgenda" data-src="images/screens/agenda.jpg">
-                    <div class="screen-placeholder" id="screenAgendaPlaceholder">
-                        <i class="bi bi-calendar-check"></i>
-                        <span>Agenda</span>
-                        <small>images/screens/agenda.jpg</small>
+                <div class="screen-item-wrapper" data-screen="pacientes">
+                    <div class="screen-item">
+                        <img alt="Pacientes" class="screen-image" id="screenPacientes" data-src="images/screens/pacientes.png">
+                        <div class="screen-placeholder" id="screenPacientesPlaceholder">
+                            <i class="bi bi-people"></i>
+                            <span>Pacientes</span>
+                            <small>Agrega: images/screens/pacientes.png</small>
+                        </div>
+                        <div class="screen-item-title">Pacientes</div>
                     </div>
-                    <div class="screen-overlay">
-                        <h3>Agenda Online</h3>
-                        <p>Gestión de turnos</p>
+                    <div class="screen-info-box">
+                        <button class="screen-info-toggle" data-target="pacientes">
+                            <i class="bi bi-info-circle"></i> <span>+ Info</span>
+                            <i class="bi bi-chevron-down toggle-icon"></i>
+                        </button>
+                        <div class="screen-info-content" id="info-pacientes">
+                            <div class="screen-icon"><i class="bi bi-person-vcard"></i></div>
+                            <h3>Gestión de Pacientes</h3>
+                            <p class="screen-benefit">Organizá toda la información sin papeles</p>
+                            <ul class="screen-features">
+                                <li><i class="bi bi-check-circle"></i> Búsqueda rápida por nombre o DNI</li>
+                                <li><i class="bi bi-check-circle"></i> Historial completo en un clic</li>
+                                <li><i class="bi bi-check-circle"></i> Datos siempre actualizados</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
-                <div class="screen-item">
-                    <img alt="Planes Alimentarios" class="screen-image" id="screenPlanes" data-src="images/screens/planes.jpg">
-                    <div class="screen-placeholder" id="screenPlanesPlaceholder">
-                        <i class="bi bi-apple"></i>
-                        <span>Planes Alimentarios</span>
-                        <small>images/screens/planes.jpg</small>
+                <div class="screen-item-wrapper" data-screen="historia">
+                    <div class="screen-item">
+                        <img alt="Historia Clínica" class="screen-image" id="screenHistoria" data-src="images/screens/historia-clinica.png">
+                        <div class="screen-placeholder" id="screenHistoriaPlaceholder">
+                            <i class="bi bi-clipboard-data"></i>
+                            <span>Historia Clínica</span>
+                            <small>Agrega: images/screens/historia-clinica.png</small>
+                        </div>
+                        <div class="screen-item-title">Historia Clínica</div>
                     </div>
-                    <div class="screen-overlay">
-                        <h3>Planes Alimentarios</h3>
-                        <p>Creación personalizada</p>
+                    <div class="screen-info-box">
+                        <button class="screen-info-toggle" data-target="historia">
+                            <i class="bi bi-info-circle"></i> <span>+ Info</span>
+                            <i class="bi bi-chevron-down toggle-icon"></i>
+                        </button>
+                        <div class="screen-info-content" id="info-historia">
+                            <div class="screen-icon"><i class="bi bi-file-medical"></i></div>
+                            <h3>Historia Clínica Digital</h3>
+                            <p class="screen-benefit">Accedé al historial completo en segundos</p>
+                            <ul class="screen-features">
+                                <li><i class="bi bi-check-circle"></i> Evolución del paciente visible</li>
+                                <li><i class="bi bi-check-circle"></i> Mediciones y consultas históricas</li>
+                                <li><i class="bi bi-check-circle"></i> Sin perder información nunca</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
-                <div class="screen-item">
-                    <img alt="Asistencia" class="screen-image" id="screenAsistencia" data-src="images/screens/asistencia.jpg">
-                    <div class="screen-placeholder" id="screenAsistenciaPlaceholder">
-                        <i class="bi bi-check-circle"></i>
-                        <span>Asistencia</span>
-                        <small>images/screens/asistencia.jpg</small>
+                <div class="screen-item-wrapper" data-screen="agenda">
+                    <div class="screen-item">
+                        <img alt="Agenda" class="screen-image" id="screenAgenda" data-src="images/screens/agenda.png">
+                        <div class="screen-placeholder" id="screenAgendaPlaceholder">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Agenda</span>
+                            <small>Agrega: images/screens/agenda.png</small>
+                        </div>
+                        <div class="screen-item-title">Agenda</div>
                     </div>
-                    <div class="screen-overlay">
-                        <h3>Control de Asistencia</h3>
-                        <p>Seguimiento completo</p>
+                    <div class="screen-info-box">
+                        <button class="screen-info-toggle" data-target="agenda">
+                            <i class="bi bi-info-circle"></i> <span>+ Info</span>
+                            <i class="bi bi-chevron-down toggle-icon"></i>
+                        </button>
+                        <div class="screen-info-content" id="info-agenda">
+                            <div class="screen-icon"><i class="bi bi-calendar-event"></i></div>
+                            <h3>Agenda Online</h3>
+                            <p class="screen-benefit">Recibí turnos automáticamente, sin llamadas</p>
+                            <ul class="screen-features">
+                                <li><i class="bi bi-check-circle"></i> Reservas 24/7 desde tu web</li>
+                                <li><i class="bi bi-check-circle"></i> Confirmación automática por email</li>
+                                <li><i class="bi bi-check-circle"></i> Sin horarios perdidos</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="screen-item-wrapper" data-screen="planes">
+                    <div class="screen-item">
+                        <img alt="Planes Alimentarios" class="screen-image" id="screenPlanes" data-src="images/screens/planes-alimentarios.png">
+                        <div class="screen-placeholder" id="screenPlanesPlaceholder">
+                            <i class="bi bi-apple"></i>
+                            <span>Planes Alimentarios</span>
+                            <small>Agrega: images/screens/planes-alimentarios.png</small>
+                        </div>
+                        <div class="screen-item-title">Planes Alimentarios</div>
+                    </div>
+                    <div class="screen-info-box">
+                        <button class="screen-info-toggle" data-target="planes">
+                            <i class="bi bi-info-circle"></i> <span>+ Info</span>
+                            <i class="bi bi-chevron-down toggle-icon"></i>
+                        </button>
+                        <div class="screen-info-content" id="info-planes">
+                            <div class="screen-icon"><i class="bi bi-journal-text"></i></div>
+                            <h3>Planes Alimentarios</h3>
+                            <p class="screen-benefit">Creá planes personalizados en minutos</p>
+                            <ul class="screen-features">
+                                <li><i class="bi bi-check-circle"></i> Templates reutilizables</li>
+                                <li><i class="bi bi-check-circle"></i> Envío automático por email con PDF</li>
+                                <li><i class="bi bi-check-circle"></i> Información nutricional completa</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="screen-item-wrapper" data-screen="asistencia">
+                    <div class="screen-item">
+                        <img alt="Asistencia" class="screen-image" id="screenAsistencia" data-src="images/screens/asistencia.png">
+                        <div class="screen-placeholder" id="screenAsistenciaPlaceholder">
+                            <i class="bi bi-check-circle"></i>
+                            <span>Asistencia</span>
+                            <small>Agrega: images/screens/asistencia.png</small>
+                        </div>
+                        <div class="screen-item-title">Asistencia</div>
+                    </div>
+                    <div class="screen-info-box">
+                        <button class="screen-info-toggle" data-target="asistencia">
+                            <i class="bi bi-info-circle"></i> <span>+ Info</span>
+                            <i class="bi bi-chevron-down toggle-icon"></i>
+                        </button>
+                        <div class="screen-info-content" id="info-asistencia">
+                            <div class="screen-icon"><i class="bi bi-clipboard-check"></i></div>
+                            <h3>Control de Asistencia</h3>
+                            <p class="screen-benefit">Controlá quién asistió sin complicaciones</p>
+                            <ul class="screen-features">
+                                <li><i class="bi bi-check-circle"></i> Marca asistencia en un clic</li>
+                                <li><i class="bi bi-check-circle"></i> Estadísticas de cumplimiento</li>
+                                <li><i class="bi bi-check-circle"></i> Identifica pacientes faltantes</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -426,28 +516,20 @@
             <h2 class="section-title">Contacto</h2>
             <p class="section-subtitle">Estamos aquí para ayudarte</p>
             <div class="row g-4 justify-content-center">
-                <div class="col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-6">
                     <div class="contact-card">
                         <div class="contact-icon"><i class="bi bi-whatsapp"></i></div>
                         <h3>WhatsApp</h3>
-                        <p>Escribinos directamente</p>
+                        <p>Escribime directamente</p>
                         <a href="#" class="contact-link" id="whatsappBtnContact">Enviar mensaje</a>
                     </div>
                 </div>
-                <div class="col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-6">
                     <div class="contact-card">
                         <div class="contact-icon"><i class="bi bi-envelope-fill"></i></div>
                         <h3>Email</h3>
-                        <p>Envianos un correo</p>
-                        <a href="mailto:contacto@nutriweb.com" class="contact-link">contacto@nutriweb.com</a>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-4">
-                    <div class="contact-card">
-                        <div class="contact-icon"><i class="bi bi-calendar-plus"></i></div>
-                        <h3>Reservar Turno</h3>
-                        <p>Agendá una consulta</p>
-                        <a href="/reservar-turno" class="contact-link">Reservar ahora</a>
+                        <p>Enviame un correo</p>
+                        <a href="mailto:alexisallendez04@gmail.com" class="contact-link">alexisallendez04@gmail.com</a>
                     </div>
                 </div>
             </div>
@@ -484,6 +566,18 @@
             </div>
         </div>
     </section>
+
+    <!-- Modal para ver imagen completa -->
+    <div class="image-modal" id="imageModal">
+        <div class="image-modal-backdrop" id="imageModalBackdrop"></div>
+        <div class="image-modal-content">
+            <button class="image-modal-close" id="imageModalClose">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <img src="" alt="Vista completa" id="imageModalImg" class="image-modal-image">
+            <div class="image-modal-title" id="imageModalTitle"></div>
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="footer">

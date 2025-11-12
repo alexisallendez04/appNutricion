@@ -7,42 +7,42 @@
 const demos = [
     {
         name: "María González",
-        image: null, // Ejemplo: 'images/demos/maria-gonzalez.jpg'
+        image: 'images/demos/Maria-Gonzalez.png',
         gradient: "linear-gradient(135deg, #7dd3c0 0%, #5fb8a5 100%)",
         tags: ["Diseño natural 🌿", "Colores cálidos 🍑"],
         url: "demos/Maria-Gonzalez/index.html"
     },
     {
         name: "Laura Martínez",
-        image: null, // Ejemplo: 'images/demos/laura-martinez.jpg'
+        image: 'images/demos/Laura-Martinez.png',
         gradient: "linear-gradient(135deg, #f5a3b7 0%, #e88ba3 100%)",
         tags: ["Estilo moderno 🩺", "Minimalista ✨"],
         url: "demos/Laura-Martinez/index.html"
     },
     {
         name: "Ana Rodríguez",
-        image: null, // Ejemplo: 'images/demos/ana-rodriguez.jpg'
+        image: 'images/demos/Ana-Rodriguez.png',
         gradient: "linear-gradient(135deg, #ffd89b 0%, #ffc870 100%)",
         tags: ["Diseño natural 🌿", "Colores cálidos 🍑"],
         url: "demos/Ana-Rodriguez/index.html"
     },
     {
         name: "Camila Fernández",
-        image: null, // Ejemplo: 'images/demos/camila-fernandez.jpg'
+        image: 'images/demos/Camila-Fernandez.png',
         gradient: "linear-gradient(135deg, #7dd3c0 0%, #5fb8a5 100%)",
         tags: ["Estilo moderno 🩺", "Profesional 💼"],
         url: "demos/Camila-Fernandez/index.html"
     },
     {
         name: "Valentina Torres",
-        image: null, // Ejemplo: 'images/demos/valentina-torres.jpg'
+        image: 'images/demos/Valentina-Torres.png',
         gradient: "linear-gradient(135deg, #f5a3b7 0%, #e88ba3 100%)",
         tags: ["Minimalista ✨", "Colores cálidos 🍑"],
         url: "demos/Valentina-Torres/index.html"
     },
     {
         name: "Isabella Romero",
-        image: null, // Ejemplo: 'images/demos/isabella-romero.jpg'
+        image: 'images/demos/Isabella-Romero.png',
         gradient: "linear-gradient(135deg, #ffd89b 0%, #ffc870 100%)",
         tags: ["Diseño natural 🌿", "Estilo moderno 🩺"],
         url: "demos/Isabella-Romero/index.html"
@@ -93,10 +93,14 @@ function setupWhatsAppButton() {
     // - Argentina: 5491123456789
     // - México: 5215512345678
     // - Colombia: 573001234567
-    const phoneNumber = 'TU_NUMERO_AQUI'; // 🔴 CAMBIAR ESTO
+    const phoneNumber = '542664022762'; // 🔴 CAMBIAR ESTO
+    
+    // Número formateado para mostrar (puedes personalizarlo)
+    // Ejemplo: +54 9 11 2345-6789
+    const phoneNumberDisplay = '+54 2664 022762'; // 🔴 CAMBIAR ESTO (ej: +54 9 11 2345-6789)
     
     // Mensaje predefinido
-    const message = encodeURIComponent('Hola 👋 vi tu portafolio y quiero mi web personalizada.');
+    const message = encodeURIComponent('Hola!! vi tu portafolio y me gustaria saber un poco mas.');
     
     // URL de WhatsApp
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
@@ -105,6 +109,7 @@ function setupWhatsAppButton() {
     const whatsappBtn = document.getElementById('whatsappBtn');
     const whatsappBtnHero = document.getElementById('whatsappBtnHero');
     const whatsappBtnContact = document.getElementById('whatsappBtnContact');
+    const whatsappNumberDisplay = document.getElementById('whatsappNumberDisplay');
     
     if (whatsappBtn) {
         whatsappBtn.href = whatsappUrl;
@@ -122,6 +127,11 @@ function setupWhatsAppButton() {
         whatsappBtnContact.href = whatsappUrl;
         whatsappBtnContact.target = '_blank';
         whatsappBtnContact.rel = 'noopener noreferrer';
+    }
+    
+    // Mostrar el número de WhatsApp en la card de contacto
+    if (whatsappNumberDisplay && phoneNumberDisplay !== 'TU_NUMERO_FORMATEADO') {
+        whatsappNumberDisplay.textContent = phoneNumberDisplay;
     }
 }
 
@@ -198,46 +208,100 @@ function setupProfileImage() {
 // Función para manejar la carga de imágenes de pantallas
 function setupScreenImages() {
     const screenImages = [
-        { id: 'screenDashboard', placeholderId: 'screenDashboardPlaceholder', src: 'images/screens/dashboard.jpg' },
-        { id: 'screenPacientes', placeholderId: 'screenPacientesPlaceholder', src: 'images/screens/pacientes.jpg' },
-        { id: 'screenHistoria', placeholderId: 'screenHistoriaPlaceholder', src: 'images/screens/historia.jpg' },
-        { id: 'screenAgenda', placeholderId: 'screenAgendaPlaceholder', src: 'images/screens/agenda.jpg' },
-        { id: 'screenPlanes', placeholderId: 'screenPlanesPlaceholder', src: 'images/screens/planes.jpg' },
-        { id: 'screenAsistencia', placeholderId: 'screenAsistenciaPlaceholder', src: 'images/screens/asistencia.jpg' }
+        { id: 'screenDashboard', placeholderId: 'screenDashboardPlaceholder' },
+        { id: 'screenPacientes', placeholderId: 'screenPacientesPlaceholder' },
+        { id: 'screenHistoria', placeholderId: 'screenHistoriaPlaceholder' },
+        { id: 'screenAgenda', placeholderId: 'screenAgendaPlaceholder' },
+        { id: 'screenPlanes', placeholderId: 'screenPlanesPlaceholder' },
+        { id: 'screenAsistencia', placeholderId: 'screenAsistenciaPlaceholder' }
     ];
     
-    screenImages.forEach(({ id, placeholderId, src }) => {
+    screenImages.forEach(({ id, placeholderId }) => {
         const image = document.getElementById(id);
         const placeholder = document.getElementById(placeholderId);
         
         if (image && placeholder) {
-            // Obtener src de data-src si existe, sino usar el src del array
-            const imageSrc = image.getAttribute('data-src') || src;
+            // Solo obtener src de data-src si existe
+            const imageSrc = image.getAttribute('data-src');
             
+            // Si no hay data-src, mostrar placeholder directamente sin intentar cargar
+            if (!imageSrc) {
+                placeholder.classList.remove('hidden');
+                return;
+            }
+            
+            // Verificar si la imagen existe antes de intentar cargarla
             const img = new Image();
+            
             img.onload = function() {
+                // Solo establecer src si la imagen se cargó correctamente
                 image.src = img.src;
                 image.classList.add('loaded');
                 placeholder.classList.add('hidden');
             };
             
             img.onerror = function() {
-                // Silenciar el error - simplemente mostrar el placeholder
+                // Si falla, solo mostrar placeholder sin establecer src
                 image.classList.remove('loaded');
                 placeholder.classList.remove('hidden');
                 // No establecer src para evitar 404 en la consola
-                if (image.src) {
-                    image.removeAttribute('src');
-                }
             };
             
-            // Solo intentar cargar si la imagen tiene data-src o src válido
-            if (imageSrc) {
-                img.src = imageSrc;
-            } else {
-                // Si no hay src, mostrar placeholder directamente
-                placeholder.classList.remove('hidden');
-            }
+            // Intentar cargar la imagen
+            img.src = imageSrc;
+            
+            // Agregar evento click para abrir modal
+            image.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const imageSrc = this.getAttribute('data-src') || this.src;
+                const imageAlt = this.alt || 'Imagen';
+                openImageModal(imageSrc, imageAlt);
+            });
+        }
+    });
+}
+
+// Función para abrir el modal de imagen
+function openImageModal(imageSrc, imageTitle) {
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('imageModalImg');
+    const modalTitle = document.getElementById('imageModalTitle');
+    
+    if (modal && modalImg) {
+        modalImg.src = imageSrc;
+        modalTitle.textContent = imageTitle;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+// Función para cerrar el modal de imagen
+function closeImageModal() {
+    const modal = document.getElementById('imageModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+}
+
+// Configurar eventos para cerrar el modal
+function setupImageModal() {
+    const modal = document.getElementById('imageModal');
+    const backdrop = document.getElementById('imageModalBackdrop');
+    const closeBtn = document.getElementById('imageModalClose');
+    
+    if (backdrop) {
+        backdrop.addEventListener('click', closeImageModal);
+    }
+    
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeImageModal);
+    }
+    
+    // Cerrar con tecla ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
+            closeImageModal();
         }
     });
 }
@@ -284,6 +348,66 @@ function setupNavbar() {
     });
 }
 
+// Función para manejar los botones de información de pantallas
+function setupScreenInfoButtons() {
+    // Manejar clicks en botones "+ Info"
+    document.querySelectorAll('.screen-info-toggle').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const target = this.getAttribute('data-target');
+            const infoContent = document.getElementById(`info-${target}`);
+            
+            if (infoContent) {
+                // Toggle del contenido de información
+                const isActive = infoContent.classList.contains('active');
+                
+                // Cerrar otros contenidos abiertos (opcional - puedes quitar esto si quieres que varios estén abiertos)
+                document.querySelectorAll('.screen-info-content.active').forEach(activeContent => {
+                    if (activeContent !== infoContent) {
+                        activeContent.classList.remove('active');
+                        const otherButton = activeContent.closest('.screen-info-box')?.querySelector('.screen-info-toggle');
+                        if (otherButton) {
+                            otherButton.classList.remove('active');
+                        }
+                    }
+                });
+                
+                // Toggle del contenido actual
+                infoContent.classList.toggle('active');
+                this.classList.toggle('active');
+                
+                // Si se está abriendo (no estaba activo), hacer scroll suave
+                if (!isActive) {
+                    // Esperar a que la animación de expansión se complete (400ms según CSS)
+                    setTimeout(() => {
+                        // Hacer scroll hacia el contenido expandido (último elemento de la card)
+                        infoContent.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'end', // Enfocar en el final del elemento
+                            inline: 'nearest'
+                        });
+                        
+                        // Ajuste adicional para asegurar que se vea bien
+                        setTimeout(() => {
+                            const rect = infoContent.getBoundingClientRect();
+                            const viewportHeight = window.innerHeight;
+                            
+                            // Si el contenido no cabe completamente, ajustar el scroll
+                            if (rect.bottom > viewportHeight) {
+                                const scrollAdjust = rect.bottom - viewportHeight + 20; // 20px de margen
+                                window.scrollBy({
+                                    top: scrollAdjust,
+                                    behavior: 'smooth'
+                                });
+                            }
+                        }, 300);
+                    }, 450); // Esperar a que la animación de expansión se complete (400ms + margen)
+                }
+            }
+        });
+    });
+}
+
 // Inicializar cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', () => {
     renderDemos();
@@ -292,6 +416,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setupScreenImages();
     setupNavbar();
     animateOnScroll();
+    setupScreenInfoButtons();
+    setupImageModal();
     
     // Smooth scroll para los enlaces internos
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {

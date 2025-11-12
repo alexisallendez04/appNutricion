@@ -315,11 +315,19 @@ async function loadRecentActivity() {
         const token = localStorage.getItem('token');
         
         if (!userData || !userData.id || !token) {
+            console.error('❌ No hay datos de usuario o token válidos');
             throw new Error('No hay datos de usuario o token válidos');
         }
         
+        console.log('👤 Usuario:', userData.id, userData.nombre);
+        
         // Obtener actividad real desde múltiples fuentes
         const activities = await fetchRealActivities(userData.id, token);
+        
+        console.log('📊 Actividades obtenidas:', activities.length, 'actividades');
+        if (activities.length > 0) {
+            console.log('📋 Primeras actividades:', activities.slice(0, 3).map(a => ({ type: a.type, title: a.title })));
+        }
         
         // Actualizar el UI con datos reales
         updateActivityUI(activities);
@@ -328,6 +336,7 @@ async function loadRecentActivity() {
         
     } catch (error) {
         console.error('❌ Error cargando actividad reciente:', error);
+        console.error('Stack:', error.stack);
         showActivityError();
     }
 }
@@ -339,13 +348,16 @@ async function fetchRealActivities(professionalId, token) {
     
     try {
         // Obtener actividades de los últimos 14 días para más contexto
-        const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 + 60 * 1000);
+        const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+        const startDate = twoWeeksAgo.toISOString().split('T')[0];
         const endDate = new Date(now).toISOString().split('T')[0];
+        
+        console.log('📅 Rango de fechas para actividades:', { startDate, endDate });
         
         // Obtener datos en paralelo para mejor rendimiento
         const [consultasData, pacientesData] = await Promise.allSettled([
             // 1. Consultas recientes
-            fetch(`/api/agenda/profesional/${professionalId}/consultas/rango?fechaInicio=${twoWeeksAgo.toISOString().split('T')[0]}&fechaFin=${endDate}`, {
+            fetch(`/api/agenda/profesional/${professionalId}/consultas/rango?fechaInicio=${startDate}&fechaFin=${endDate}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             }),
             // 2. Pacientes recientes  
@@ -357,82 +369,108 @@ async function fetchRealActivities(professionalId, token) {
         ]);
         
         // Procesar consultas
-        if (consultasData.status === 'fulfilled' && consultasData.value.ok) {
-            const consultas = await consultasData.value.json();
-            const consultasList = consultas.data || [];
-            
-            console.log('📅 Datos de consultas recibidos:', consultasList.slice(0, 2)); // Debug: primeros 2 elementos
-            
-            consultasList.forEach(consulta => {
-                const fechaConsulta = dayjs(`${consulta.fecha}T${consulta.hora}`);
-                const timeDiff = dayjs().diff(fechaConsulta, 'days');
+        if (consultasData.status === 'fulfilled') {
+            if (consultasData.value.ok) {
+                const consultas = await consultasData.value.json();
+                const consultasList = consultas.data || [];
                 
-                // Solo mostrar consultas de los últimos 3 días
-                if (timeDiff <= 3) {
-                    // El backend ya devuelve "Paciente externo - [nombre]" cuando es paciente externo con nombre
-                    // Si paciente_nombre ya viene formateado, lo usamos directamente
-                    let pacienteNombre = consulta.paciente_nombre || 'Paciente externo';
+                console.log('📅 Consultas recibidas:', consultasList.length, 'consultas');
+                
+                consultasList.forEach(consulta => {
+                    const fechaConsulta = dayjs(`${consulta.fecha}T${consulta.hora}`);
+                    const timeDiff = dayjs().diff(fechaConsulta, 'days');
                     
-                    console.log('🔍 Consulta procesada:', { 
-                        paciente_nombre: consulta.paciente_nombre, 
-                        paciente_externo_nombre: consulta.paciente_externo_nombre,
-                        usuario_id: consulta.usuario_id,
-                        final: pacienteNombre 
-                    });
-                    
-                    activities.push({
-                        id: `consulta_${consulta.id}`,
-                        type: 'consulta',
-                        title: getConsultaTitle(consulta.estado),
-                        description: `${pacienteNombre} - ${consulta.tipo_consulta || 'Consulta general'}`,
-                        time: consulta.hora,
-                        timestamp: fechaConsulta,
-                        agoText: formatTimeAgo(fechaConsulta),
-                        icon: getConsultaIcon(consulta.estado),
-                        iconClass: getConsultaIconClass(consulta.estado),
-                        badge: consulta.hora,
-                        detail: `Estado: ${getStatusText(consulta.estado)}`
-                    });
-                }
-            });
+                    // Mostrar consultas de los últimos 7 días (solo pasadas para actividad reciente)
+                    // También incluir consultas de hoy y próximas 2 días
+                    if (timeDiff >= 0 && timeDiff <= 7) {
+                        // El backend ya devuelve "Paciente externo - [nombre]" cuando es paciente externo con nombre
+                        // Si paciente_nombre ya viene formateado, lo usamos directamente
+                        let pacienteNombre = consulta.paciente_nombre || consulta.paciente_externo_nombre || 'Paciente externo';
+                        
+                        // Determinar el título según el estado
+                        let title = getConsultaTitle(consulta.estado);
+                        
+                        activities.push({
+                            id: `consulta_${consulta.id}`,
+                            type: 'consulta',
+                            title: title,
+                            description: `${pacienteNombre}${consulta.motivo_consulta ? ' - ' + consulta.motivo_consulta : ''}`,
+                            time: consulta.hora,
+                            timestamp: fechaConsulta,
+                            agoText: formatTimeAgo(fechaConsulta),
+                            icon: getConsultaIcon(consulta.estado),
+                            iconClass: getConsultaIconClass(consulta.estado),
+                            badge: consulta.hora ? consulta.hora.substring(0, 5) : '',
+                            detail: `Estado: ${getStatusText(consulta.estado)}`
+                        });
+                    }
+                });
+            } else {
+                const errorText = await consultasData.value.text();
+                console.warn('⚠️ Error en respuesta de consultas:', consultasData.value.status, errorText);
+            }
+        } else {
+            console.error('❌ Error obteniendo consultas:', consultasData.reason);
         }
         
-        // Procesar pacientes nuevos (últimos 7 días)
-        if (pacientesData.status === 'fulfilled' && pacientesData.value.ok) {
-            const pacientes = await pacientesData.value.json();
-            const pacientesList = pacientes.data || [];
-            
-            console.log('👥 Datos de pacientes recibidos:', pacientesList.slice(0, 2)); // Debug: primeros 2 elementos
-            
-            const weekAgo = dayjs().subtract(7, 'days');
-            
-            pacientesList.filter(paciente => {
-                const creadoEn = dayjs(paciente.creado_en);
-                return creadoEn.isAfter(weekAgo) && !activities.some(act => act.id === `paciente_${paciente.id}`);
-            }).forEach(paciente => {
-                const creadoEn = dayjs(paciente.creado_en);
+        // Procesar pacientes nuevos (últimos 14 días)
+        if (pacientesData.status === 'fulfilled') {
+            if (pacientesData.value.ok) {
+                const pacientes = await pacientesData.value.json();
+                const pacientesList = pacientes.data?.pacientes || pacientes.data || pacientes.pacientes || [];
                 
-                // Usar apellido_nombre que es el campo correcto en la base de datos
-                let nombrePaciente = paciente.apellido_nombre || '';
-                if (!nombrePaciente) {
-                    // Fallback si está vacío
-                    nombrePaciente = 'Nuevo paciente';
-                }
+                console.log('👥 Pacientes recibidos:', pacientesList.length, 'pacientes');
                 
-                activities.push({
-                    id: `paciente_${paciente.id}`,
-                    type: 'paciente',
-                    title: 'Nuevo paciente registrado',
-                    description: nombrePaciente,
-                    time: creadoEn.format('HH:mm'),
-                    timestamp: creadoEn,
-                    agoText: formatTimeAgo(creadoEn),
-                    icon: 'fas fa-user-plus',
-                    iconClass: 'bg-success',
-                    badge: creadoEn.format('DD/MM'),
-                    detail: `DNI: ${paciente.numero_documento || 'No registrado'}`
+                const twoWeeksAgo = dayjs().subtract(14, 'days');
+                
+                const pacientesFiltrados = pacientesList.filter(paciente => {
+                    if (!paciente.creado_en) {
+                        console.log('⚠️ Paciente sin fecha de creación:', paciente.id, paciente.apellido_nombre);
+                        return false;
+                    }
+                    const creadoEn = dayjs(paciente.creado_en);
+                    const esReciente = creadoEn.isAfter(twoWeeksAgo);
+                    const yaExiste = activities.some(act => act.id === `paciente_${paciente.id}`);
+                    
+                    if (esReciente && !yaExiste) {
+                        console.log('✅ Paciente reciente encontrado:', paciente.apellido_nombre, 'creado:', paciente.creado_en);
+                    }
+                    
+                    return esReciente && !yaExiste;
                 });
-            });
+                
+                console.log('👥 Pacientes recientes filtrados:', pacientesFiltrados.length);
+                
+                pacientesFiltrados.forEach(paciente => {
+                    const creadoEn = dayjs(paciente.creado_en);
+                    
+                    // Usar apellido_nombre que es el campo correcto en la base de datos
+                    let nombrePaciente = paciente.apellido_nombre || '';
+                    if (!nombrePaciente) {
+                        // Fallback si está vacío
+                        nombrePaciente = 'Nuevo paciente';
+                    }
+                    
+                    activities.push({
+                        id: `paciente_${paciente.id}`,
+                        type: 'paciente',
+                        title: 'Nuevo paciente registrado',
+                        description: nombrePaciente,
+                        time: creadoEn.format('HH:mm'),
+                        timestamp: creadoEn,
+                        agoText: formatTimeAgo(creadoEn),
+                        icon: 'fas fa-user-plus',
+                        iconClass: 'bg-success',
+                        badge: creadoEn.format('DD/MM'),
+                        detail: `DNI: ${paciente.numero_documento || 'No registrado'}`
+                    });
+                });
+            } else {
+                const errorText = await pacientesData.value.text();
+                console.warn('⚠️ Error en respuesta de pacientes:', pacientesData.value.status, errorText);
+            }
+        } else {
+            console.error('❌ Error obteniendo pacientes:', pacientesData.reason);
         }
         
         // Nota: Procesamiento de antropometría removido temporalmente hasta implementar endpoint
@@ -440,11 +478,23 @@ async function fetchRealActivities(professionalId, token) {
         // Ordenar por timestamp descendente (más recientes primero)
         activities.sort((a, b) => b.timestamp - a.timestamp);
         
+        console.log('📊 Total de actividades antes de limitar:', activities.length);
+        console.log('📋 Actividades:', activities.map(a => ({ 
+            type: a.type, 
+            title: a.title, 
+            ago: a.agoText,
+            timestamp: a.timestamp.format('YYYY-MM-DD HH:mm')
+        })));
+        
         // Limitar a 6 actividades para mejor visualización
-        return activities.slice(0, 6);
+        const limitedActivities = activities.slice(0, 6);
+        console.log('✅ Actividades finales (limitadas a 6):', limitedActivities.length);
+        
+        return limitedActivities;
         
     } catch (error) {
-        console.warn('⚠️ Error obteniendo actividades:', error);
+        console.error('⚠️ Error obteniendo actividades:', error);
+        console.error('Stack:', error.stack);
         return [];
     }
 }
@@ -472,6 +522,10 @@ function formatTimeAgo(dateTime) {
 // Funciones helper para consultas
 function getConsultaTitle(estado) {
     const titles = {
+        'activo': 'Consulta programada',
+        'completado': 'Consulta completada',
+        'cancelado': 'Consulta cancelada',
+        'ausente': 'Consulta - paciente ausente',
         'programada': 'Consulta programada',
         'confirmada': 'Consulta confirmada', 
         'completada': 'Consulta completada',
@@ -483,6 +537,10 @@ function getConsultaTitle(estado) {
 
 function getConsultaIcon(estado) {
     const icons = {
+        'activo': 'fas fa-calendar-alt',
+        'completado': 'fas fa-check-circle',
+        'cancelado': 'fas fa-calendar-times',
+        'ausente': 'fas fa-user-times',
         'programada': 'fas fa-calendar-alt',
         'confirmada': 'fas fa-calendar-check', 
         'completada': 'fas fa-check-circle',
@@ -494,6 +552,10 @@ function getConsultaIcon(estado) {
 
 function getConsultaIconClass(estado) {
     const classes = {
+        'activo': 'bg-primary',
+        'completado': 'bg-success',
+        'cancelado': 'bg-danger',
+        'ausente': 'bg-warning',
         'programada': 'bg-primary',
         'confirmada': 'bg-success', 
         'completada': 'bg-info',
@@ -1250,6 +1312,10 @@ function getStatusColor(status) {
 
 function getStatusText(status) {
     const statusText = {
+        'activo': 'Activa',
+        'completado': 'Completada',
+        'cancelado': 'Cancelada',
+        'ausente': 'Ausente',
         'confirmada': 'Confirmada',
         'pendiente': 'Pendiente',
         'programada': 'En espera',

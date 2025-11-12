@@ -2412,7 +2412,7 @@ async function loadPlanesStatistics() {
         const result = await response.json();
         
         if (result.success) {
-            await displayPlanesStats(result.data);
+            // Las cards de estadísticas fueron eliminadas, solo cargar el resumen
             await loadPlanesSummary(profesionalId, token);
             dashboardDataLoadedFlags.planes = true; // Marcar como cargado
         } else {
@@ -2425,11 +2425,6 @@ async function loadPlanesStatistics() {
     }
 }
 
-async function displayPlanesStats(stats) {
-    document.getElementById('planesActivosDash').textContent = stats.planes_activos || 0;
-    document.getElementById('objPerdidaPesoDash').textContent = stats.obj_perdida_peso || 0;
-    document.getElementById('objGananciaMasaDash').textContent = stats.obj_ganancia_masa || 0;
-}
 
 async function loadPlanesSummary(profesionalId, token) {
     try {

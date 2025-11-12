@@ -200,8 +200,12 @@ function isValidHistoriaClinica(hc) {
 
 // Establecer fecha de hoy como fecha de ingreso por defecto
 function setTodayAsDefaultDate() {
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('fecha_ingreso').value = today;
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const todayString = `${year}-${month}-${day}`;
+    document.getElementById('fecha_ingreso').value = todayString;
 }
 
 // Guardar paciente
