@@ -100,7 +100,7 @@ function setupWhatsAppButton() {
     const phoneNumberDisplay = '+54 2664 022762'; // 🔴 CAMBIAR ESTO (ej: +54 9 11 2345-6789)
     
     // Mensaje predefinido
-    const message = encodeURIComponent('Hola!! vi tu portafolio y me gustaria saber un poco mas.');
+    const message = encodeURIComponent('Hola Alexis, vi tu web y quiero probar el sistema para nutricionistas');
     
     // URL de WhatsApp
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
@@ -108,6 +108,8 @@ function setupWhatsAppButton() {
     // Configurar todos los botones de WhatsApp
     const whatsappBtn = document.getElementById('whatsappBtn');
     const whatsappBtnHero = document.getElementById('whatsappBtnHero');
+    const whatsappBtnHeroMain = document.getElementById('whatsappBtnHeroMain');
+    const whatsappBtnNav = document.getElementById('whatsappBtnNav');
     const whatsappBtnContact = document.getElementById('whatsappBtnContact');
     const whatsappNumberDisplay = document.getElementById('whatsappNumberDisplay');
     
@@ -121,6 +123,18 @@ function setupWhatsAppButton() {
         whatsappBtnHero.href = whatsappUrl;
         whatsappBtnHero.target = '_blank';
         whatsappBtnHero.rel = 'noopener noreferrer';
+    }
+    
+    if (whatsappBtnHeroMain) {
+        whatsappBtnHeroMain.href = whatsappUrl;
+        whatsappBtnHeroMain.target = '_blank';
+        whatsappBtnHeroMain.rel = 'noopener noreferrer';
+    }
+    
+    if (whatsappBtnNav) {
+        whatsappBtnNav.href = whatsappUrl;
+        whatsappBtnNav.target = '_blank';
+        whatsappBtnNav.rel = 'noopener noreferrer';
     }
     
     if (whatsappBtnContact) {

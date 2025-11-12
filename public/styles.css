@@ -338,13 +338,26 @@ section.section-visible {
 .hero-subtitle {
     font-size: clamp(1.1rem, 2.5vw, 1.5rem);
     color: var(--color-text);
-    margin-bottom: 20px;
+    margin-bottom: 15px;
     max-width: 700px;
     margin-left: auto;
     margin-right: auto;
     animation: fadeInUp 0.8s ease 0.2s both;
     font-weight: 400;
     line-height: 1.6;
+}
+
+.hero-emotional {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--color-primary-dark);
+    margin-bottom: 20px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    animation: fadeInUp 0.8s ease 0.25s both;
+    font-weight: 500;
+    line-height: 1.6;
+    font-style: italic;
 }
 
 .hero-divider {
@@ -2598,6 +2611,15 @@ section {
         grid-template-columns: 1fr;
     }
     
+    .demo-image {
+        height: 180px;
+        max-height: 180px;
+    }
+    
+    .demo-card {
+        max-width: 100%;
+    }
+    
     .steps-grid {
         grid-template-columns: 1fr;
     }
@@ -2648,6 +2670,15 @@ section {
     
     section {
         padding: 50px 20px;
+    }
+    
+    .demo-image {
+        height: 150px;
+        max-height: 150px;
+    }
+    
+    .demo-content {
+        padding: 20px;
     }
 }
 
